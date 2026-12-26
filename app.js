@@ -268,7 +268,7 @@ function votingHTML(v) {
     <div class="card">
       <div class="cat">${esc(v.q.c)}</div>
       <h2 class="q">${esc(v.q.q)}</h2>
-      <p class="muted small">اختار الإجابة اللي فاكرها الصح. كذبتك مش هتلاقيها في الاختيارات.</p>
+      <p class="muted small">اختار الإجابة اللي فاكرها الصح. كذبتك موجودة في القائمة بس مش هتقدر تختارها.</p>
       <div class="options">
         ${v.options
           .map(
@@ -340,6 +340,10 @@ function render() {
   if (!el) return;
   const s = st();
   const v = s ? view(s, me.pid) : null;
+  if (v && v.round !== app.draftRound) {
+    app.draftRound = v.round;
+    app.draft = '';
+  }
   let html = '';
   if (!app.code) html = homeHTML();
   else if (!v) html = app.gone ? goneHTML() : waitingHTML();
