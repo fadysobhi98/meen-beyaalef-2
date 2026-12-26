@@ -68,10 +68,19 @@ assert.equal(dup[0].authors.length, 2, 'merged option should have both authors')
 // 6. timeouts
 let s2 = room(2);
 startGame(s2, bank);
+submitAnswer(s2, 'p1', 'إجابة وحيدة');
 tick(s2, Date.now() + 100000, ['p1', 'p2']);
-assert.equal(s2.phase, 'voting', 'writing timeout should move to voting');
+assert.equal(s2.phase, 'voting', 'writing timeout should move to voting when someone wrote');
 tick(s2, Date.now() + 200000, ['p1', 'p2']);
 assert.equal(s2.phase, 'reveal', 'voting timeout should move to reveal');
+
+// 6b. nobody wrote anything -> straight to the reveal, no empty vote
+let s2b = room(2);
+startGame(s2b, bank);
+tick(s2b, Date.now() + 100000, ['p1', 'p2']);
+assert.equal(s2b.phase, 'reveal', 'empty round should skip voting');
+assert.equal(s2b.options.length, 1, 'only the truth is on the board');
+assert(s2b.options[0].correct, 'the single option is the truth');
 
 // 7. absent player does not block
 let s3 = room(3);
