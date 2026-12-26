@@ -8,13 +8,14 @@ import { SupaNet, MqttNet } from './net.js';
 import { QUESTIONS } from './questions.js';
 
 export class Room {
-  constructor({ code, pid, name, onState, onNotice, createState, Net, fallbackNet }) {
+  constructor({ code, pid, name, onState, onNotice, createState, initialState, Net, fallbackNet }) {
     this.code = code;
     this.pid = pid;
     this.name = name;
     this.onState = onState || (() => {});
     this.onNotice = onNotice || (() => {});
     this.createState = !!createState;
+    this.initialState = initialState || null;
     this.NetClass = Net || SupaNet;
     this.fallbackNet = fallbackNet || null; // () => net instance or null
     this.state = null;
@@ -36,6 +37,9 @@ export class Room {
   }
 
   start() {
+    if (!this.createState && this.initialState && this.initialState.code === this.code) {
+      this.state = this.initialState;
+    }
     if (this.createState) {
       this.state = newState({ code: this.code, hostId: this.pid });
       this.iAmRef = true;

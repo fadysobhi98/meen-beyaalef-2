@@ -60,7 +60,21 @@ function openRoom(code, createState) {
   app.gone = false;
   app.lastV = -1;
   app.lastPhase = '';
+  app.savedV = -1;
+  let initial = null;
+  if (!createState) {
+    try {
+      const raw = store.get('state:' + code, '');
+      const saved = raw ? JSON.parse(raw) : null;
+      if (saved && saved.code === code && saved.players) initial = saved;
+    } catch (_) {}
+  }
   const onState = () => {
+    const s0 = st();
+    if (s0 && s0.v !== app.savedV) {
+      app.savedV = s0.v;
+      store.set('state:' + code, JSON.stringify(s0));
+    }
     const v = st() ? view(st(), me.pid) : null;
     if (!v) {
       paintStatus();
@@ -79,6 +93,7 @@ function openRoom(code, createState) {
     onState,
     onNotice: toast,
     createState,
+    initialState: initial,
     fallbackNet: null,
   });
   app.room = room;

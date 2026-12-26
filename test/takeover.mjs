@@ -1,0 +1,21 @@
+import { Room } from '../room.js';
+const code = 'K' + Math.random().toString(36).slice(2, 6).toUpperCase();
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const log = (...a) => console.log(((Date.now() - t0) / 1000).toFixed(1) + 's', ...a);
+const t0 = Date.now();
+const r1 = new Room({ code, pid: 'p1', name: 'أحمد', createState: true }).start();
+await sleep(200);
+const r2 = new Room({ code, pid: 'p2', name: 'باسم' }).start();
+const r3 = new Room({ code, pid: 'p3', name: 'كريم' }).start();
+await sleep(3000);
+r1.act({ k: 'start' });
+await sleep(1500);
+log('phases', r1.state.phase, r2.state.phase, r3.state.phase);
+r1.stop();
+log('referee stopped');
+const iv = setInterval(() => {
+  log('p2 ref=', r2.iAmRef, 'p3 ref=', r3.iAmRef, '| p2 sees', JSON.stringify(r2.present()), '| p3 sees', JSON.stringify(r3.present()), '| refPid p2=', r2.refPid, 'p3=', r3.refPid, '| v', r2.state.v, r3.state.v);
+}, 1000);
+await sleep(20000);
+clearInterval(iv);
+process.exit(0);
