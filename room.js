@@ -39,6 +39,8 @@ export class Room {
   start() {
     if (!this.createState && this.initialState && this.initialState.code === this.code) {
       this.state = this.initialState;
+      this.lastSnapAt = Date.now();
+      this.refPid = this.initialState.hostId || null;
     }
     if (this.createState) {
       this.state = newState({ code: this.code, hostId: this.pid });
@@ -81,8 +83,9 @@ export class Room {
     this.status = s;
     if (s === 'online') {
       this.hb();
+      // الانضمام دايمًا (الطلب آمن لو اللاعب موجود أصلًا)
+      this.act({ k: 'join', name: this.name });
       if (this.state) this.send({ k: 'sync', p: this.pid });
-      else this.act({ k: 'join', name: this.name });
     }
     this.onState();
   }
@@ -177,6 +180,7 @@ export class Room {
 
   elect() {
     if (!this.state || this.iAmRef) return;
+    if (!this.state.players.some((p) => p.id === this.pid)) return; // لسه مش داخل الغرفة
     const t = Date.now();
     const refAlive = this.refPid && this.refPid !== this.pid && t - this.lastSnapAt < 7000;
     if (refAlive) return;
@@ -226,6 +230,16 @@ export class Room {
     if (t - this.lastHb > 4000) this.hb();
     if (this.state) {
       this.elect();
+      // لو لسه مش ظاهر في الغرفة (طلب انضمام ضاع)، جرّب تاني كام مرة
+      if (
+        !this.state.players.some((p) => p.id === this.pid) &&
+        (this.joinTries || 0) < 6 &&
+        t - (this.lastJoinTry || 0) > 2000
+      ) {
+        this.lastJoinTry = t;
+        this.joinTries = (this.joinTries || 0) + 1;
+        this.act({ k: 'join', name: this.name });
+      }
       if (this.iAmRef) {
         const changed = tick(this.state, t, this.present());
         if (changed) this.broadcastSnap();
