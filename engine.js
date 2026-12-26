@@ -278,7 +278,13 @@ export function tick(s, now = Date.now(), present = []) {
   let before = s.v;
   if (s.phase === 'writing') {
     const waiting = active.filter((id) => !s.answers[id]);
-    if (now >= s.deadline || (active.length > 0 && waiting.length === 0)) toVoting(s, now);
+    if (now >= s.deadline) {
+      // محدش كتب حاجة: مفيش داعي لجولة تصويت فاضية
+      if (Object.keys(s.answers).length === 0) toReveal(s, now);
+      else toVoting(s, now);
+    } else if (active.length > 0 && waiting.length === 0) {
+      toVoting(s, now);
+    }
   } else if (s.phase === 'voting') {
     const waiting = active.filter((id) => {
       if (s.votes[id]) return false;
