@@ -1,0 +1,18 @@
+import { SupaNet } from '../net.js';
+const room = 'X' + Math.random().toString(36).slice(2, 6).toUpperCase();
+const got = [];
+const b = new SupaNet({ room, onMsg: (m) => { got.push(m); console.log('B GOT', JSON.stringify(m).slice(0, 200)); }, onStatus: s => console.log('B status', s) });
+b.connect();
+await new Promise(r => setTimeout(r, 1500));
+const a = new SupaNet({ room, onMsg: () => {}, onStatus: s => console.log('A status', s) });
+a.connect();
+await new Promise(r => setTimeout(r, 1500));
+a.send({ k: 'hb', p: 'A' });
+await new Promise(r => setTimeout(r, 600));
+console.log('--- now big');
+const big = { k: 'snap', s: { players: Array.from({ length: 12 }, (_, i) => ({ id: 'p' + i, name: 'لاعب رقم ' + i, score: i * 3 })), v: 42 }, ref: 'A', now: Date.now() };
+console.log('size', JSON.stringify(big).length);
+a.send(big);
+await new Promise(r => setTimeout(r, 1500));
+console.log('total got', got.length);
+process.exit(0);

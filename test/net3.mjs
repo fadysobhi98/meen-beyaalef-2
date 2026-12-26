@@ -1,0 +1,20 @@
+import { SupaNet } from '../net.js';
+const room = 'Y' + Math.random().toString(36).slice(2, 6).toUpperCase();
+const log = [];
+const mk = (name) => new Promise((res) => {
+  const n = new SupaNet({ room, onMsg: (m) => log.push([name, Date.now() % 100000, m.k]), onStatus: (s) => { console.log(name, 'status', s); if (s === 'online') res(n); } });
+  n.connect();
+  const origConnect = n.connect.bind(n);
+});
+const a = await mk('A');
+const b = await mk('B');
+console.log('online both', a.joined, b.joined, a.ws.readyState, b.ws.readyState);
+a.send({ k: 'hb', p: 'A' });
+b.send({ k: 'hb', p: 'B' });
+await new Promise(r => setTimeout(r, 1500));
+console.log('after hb', JSON.stringify(log));
+console.log('states', a.ws.readyState, b.ws.readyState, 'joined', a.joined, b.joined);
+a.send({ k: 'snap', s: { v: 9 }, ref: 'A' });
+await new Promise(r => setTimeout(r, 2000));
+console.log('after snap', JSON.stringify(log), 'states', a.ws.readyState, b.ws.readyState, 'joined', a.joined, b.joined);
+process.exit(0);
